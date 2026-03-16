@@ -1,0 +1,11 @@
+#!/command/execlineb -P
+s6-envdir /run/s6/container_environment
+s6-envdir /etc/s6-overlay/s6-rc.d/jupyterlab/env
+importas -SD "root" USER
+importas -SD "/root" HOME
+s6-setuidgid ${USER}
+cd ${HOME}
+foreground { 
+    sh -c "test -f \$HOME/.jupyter/jupyter_server_config.py || jupyter server --generate-config -y" 
+}
+/usr/local/bin/jupyter-lab --ip=0.0.0.0 --port=8888 --no-browser

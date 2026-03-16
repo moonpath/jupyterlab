@@ -1,0 +1,60 @@
+networks:
+  default:
+    name: jupyterlab
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-jupyterlab
+    ipam:
+      config:
+        - subnet: 10.10.0.0/24
+
+volumes:
+  jupyterlab:
+    name: jupyterlab
+    external: true
+
+services:
+  jupyterlab:
+    # image: moonpath/jupyterlab:latest
+    image: moonpath/jupyterlab:12.8.1-cudnn-devel-ubuntu24.04
+    container_name: jupyterlab
+    hostname: jupyterlab
+    shm_size: 6g
+    privileged: true
+    restart: unless-stopped
+    stdin_open: true
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # BASE_IMAGE: moonpath/webos:latest
+        BASE_IMAGE: moonpath/webos:12.8.1-cudnn-devel-ubuntu24.04
+      tags:
+        # - moonpath/jupyterlab:latest
+        - moonpath/jupyterlab:12.8.1-cudnn-devel-ubuntu24.04
+    environment:
+      NOVNC_PORT: ${NOVNC_PORT:-7900}
+      NOVNC_USER: ${NOVNC_USER:-user}
+      NOVNC_PASSWORD: ${NOVNC_PASSWORD:-password}
+      NOVNC_AUTH: ${NOVNC_AUTH:-false}
+      NOVNC_SUBFOLDER: ${NOVNC_SUBFOLDER:-/}
+      LC_ALL: ${LANG:-C.UTF-8}
+      LANG: ${LANG:-C.UTF-8}
+      TZ: ${TZ:-Etc/UTC}
+    ports:
+      - "2222:8888/tcp"
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - type: volume
+        source: jupyterlab
+        target: /home/admin
+    deploy:
+      resources:
+        limits:
+          memory: 8g
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
