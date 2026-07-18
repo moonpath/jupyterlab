@@ -2,6 +2,8 @@
 ARG BASE_IMAGE="ubuntu:latest"
 FROM $BASE_IMAGE AS runtime
 
+USER root
+
 ARG DEBIAN_FRONTEND=noninteractive
 ARG NAME=admin
 ARG MAIN=/home/$NAME
@@ -38,7 +40,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     python3-pip \
     python3-venv
 
-RUN pip install --break-system-packages --no-cache-dir \
+RUN pip install --break-system-packages --ignore-installed --no-cache-dir \
     jupyterlab \
     jupyter-server-proxy
 
